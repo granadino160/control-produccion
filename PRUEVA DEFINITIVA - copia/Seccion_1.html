@@ -1,0 +1,2145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Producción</title>
+  <link rel="stylesheet" href="styles.css">
+      <!-- Favicon -->
+    <link href="img/CIVEN.ico" rel="icon">
+    <style>
+  /* --- Tus reglas de impresión existentes --- */
+  @media print {
+    .nav-buttons, .controls, footer { display: auto !important; }
+    .container { max-width: auto; margin: 0; padding: 0; }
+    .card { box-shadow: auto; border: auto; }
+  }
+
+  /* --- AJUSTES PARA DISPOSITIVOS TÁCTILES --- */
+  
+  /* Contenedor responsivo para la tabla */
+  .sheet-wrapper {
+    width: 100%;
+    overflow-x: auto; /* Permite deslizar la tabla hacia los lados en móviles */
+    -webkit-overflow-scrolling: touch; /* Suavidad en iPhone */
+    margin-bottom: 1rem;
+    border: 1px solid #000000; /* Opcional: para definir el límite del área deslizable */
+  }
+
+  /* Evitar que la tabla se colapse demasiado */
+  .sheet {
+    min-width: 800px; /* Asegura que las columnas mantengan un ancho legible */
+    width: 100%;
+  }
+
+  /* Ajuste de inputs para que no activen el zoom automático en iOS/Android */
+  input[type="text"], 
+  input[type="number"], 
+  input[type="date"], 
+  select, 
+  textarea {
+    font-size: 16px !important; /* A 16px los navegadores móviles no hacen zoom molesto */
+  }
+
+  /* Asegurar que el contenedor principal no se salga de la pantalla */
+  body, html {
+    overflow-x: hidden;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+  <script>
+    if (!localStorage.getItem('loggedIn')) {
+      window.location.href = 'login.html';
+    }
+  </script>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="logo" aria-hidden="true"><img src="https://civengroup.com/cms/_imgs/sistema/1//logo-civen-2023.png" alt=""></div>
+        <div class="title">
+          <h1>Producción</h1>
+          <h1>Ingrese los datos de las Áreas y verifique que todo este correcto antes de guardar.</h1>
+        </div>
+      </div>
+
+      <div class="nav-buttons" aria-label="Navegación a otras secciones">
+        <!-- These buttons open the other HTML pages -->
+        <a href="Seccion_1.html" class="ghost" title="Sección 1">PRODUCCIÓN</a>
+      </div>
+      
+      <!-- Form / spreadsheet area for section 1 -->
+      <form id="section1-form" class="sheet-wrapper" onsubmit="return false;"> 
+        <table class="sheet" aria-label="Seccion 1 table">
+          <thead>
+            <tr>
+              <td class="left">FECHA</td>
+              <td colspan="8"><input type="date" name="fecha" class="form-control" required></td>
+            </tr>
+            <tr>
+              <td class="left">TURNO</td>
+              <td colspan="8">
+                <select name="turno" class="form-select">
+                  <option value="">Seleccione su turno</option>
+                  <option value="Diurno">Diurno</option>
+            </script>
+                  <option value="Nocturno">Nocturno</option>
+                </select>
+              </td>
+            <!-- Responsive: convert wide tables to stacked cards on small screens -->
+            <script>
+            document.addEventListener('DOMContentLoaded', function(){
+              // ensure every .sheet is wrapped by .sheet-wrapper
+              document.querySelectorAll('.sheet').forEach(table => {
+                if (!table.parentElement.classList.contains('sheet-wrapper')) {
+                  const wrap = document.createElement('div'); wrap.className='sheet-wrapper';
+                  table.parentElement.insertBefore(wrap, table);
+                  wrap.appendChild(table);
+                }
+              });
+
+              function buildCardsFor(table){
+                const wrapper = table.closest('.sheet-wrapper');
+                if(!wrapper) return;
+                let cardContainer = wrapper.querySelector('.sheet-cards');
+                if(!cardContainer){ cardContainer = document.createElement('div'); cardContainer.className='sheet-cards'; }
+                cardContainer.innerHTML = '';
+
+                // collect headers (use first thead row)
+                const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+                const rows = table.querySelectorAll('tbody tr');
+                rows.forEach(tr => {
+                  const card = document.createElement('div'); card.className = 'table-card';
+                  const cells = Array.from(tr.querySelectorAll('td, th'));
+                  cells.forEach((cell, i) => {
+                    const field = document.createElement('div'); field.className='card-field';
+                    const label = document.createElement('div'); label.className='card-field-label'; label.textContent = headers[i] || '';
+                    const value = document.createElement('div'); value.className='card-field-value'; value.innerHTML = cell.innerHTML;
+                    field.appendChild(label); field.appendChild(value); card.appendChild(field);
+                  });
+                  cardContainer.appendChild(card);
+                });
+                // append container if not present
+                if(!wrapper.querySelector('.sheet-cards')) wrapper.appendChild(cardContainer);
+              }
+
+              function refreshAll(){
+                document.querySelectorAll('.sheet').forEach(table => buildCardsFor(table));
+              }
+
+              // initial build and on resize
+              refreshAll();
+              let resizeTimer = null;
+              window.addEventListener('resize', function(){
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(refreshAll, 250);
+              });
+            });
+            </script>
+            <!-- Mobile tabs: group table sections into mini-tables and add tabs for navigation -->
+            <script>
+            document.addEventListener('DOMContentLoaded', function(){
+              const titles = window.areaTitles || {
+                limpieza: "LIMPIEZA DE GRANO DE CACAO",
+                descascarillado: "DESCASCARILLADO",
+                molienda: "MOLIENDA DE LICOR",
+                prensa: "PRENSA",
+                envmanteca: "ENVASADO DE MANTECA",
+                envtorta: "ENVASADO DE TORTA",
+                aph: "APH",
+                pulverizado: "PULVERIZADO Y ENSACADO",
+                envlicor: "ENVASADO DE LICOR",
+                conchado: "PROCESO DE CONCHADO",
+                moldeo: "MOLDEO DE COBERTURAS",
+                renvasados: "REENVASADOS - RETAIL",
+              };
+
+              function slugify(s){ return s.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,''); }
+
+              document.querySelectorAll('.sheet').forEach(table => {
+                const rows = Array.from(table.querySelectorAll('tr'));
+                const headerPositions = [];
+                rows.forEach((r,i)=>{
+                  const th = r.querySelector('th.subhead') || r.querySelector('th');
+                  if(th){
+                    const txt = th.textContent.trim().toUpperCase();
+                    for(const key in titles){
+                      const t = titles[key].toUpperCase();
+                      if(t.includes(txt) || txt.includes(t.slice(0,6))){ headerPositions.push({index:i,title:titles[key]}); break; }
+                    }
+                  }
+                });
+                if(!headerPositions.length) return;
+
+                // build section mini-tables
+                headerPositions.forEach((h,idx)=>{
+                  const start = h.index; const end = (idx+1<headerPositions.length)? headerPositions[idx+1].index : rows.length;
+                  const miniWrap = document.createElement('div'); miniWrap.className='section-block'; miniWrap.id = 'sec-'+slugify(h.title);
+                  const mini = document.createElement('table'); mini.className='mini-sheet';
+                  const thead = document.createElement('thead'); thead.innerHTML = rows[start].innerHTML; mini.appendChild(thead);
+                  const tbody = document.createElement('tbody');
+                  for(let j=start+1;j<end;j++){ tbody.appendChild(rows[j].cloneNode(true)); }
+                  mini.appendChild(tbody);
+                  // append after original table wrapper
+                  const wrapper = table.closest('.sheet-wrapper') || table.parentElement;
+                  wrapper.appendChild(miniWrap); miniWrap.appendChild(mini);
+                });
+
+                // create tabs if not exists
+                const card = table.closest('.card') || document.querySelector('.card');
+                if(card && !card.querySelector('.tabs')){
+                  const tabs = document.createElement('div'); tabs.className='tabs';
+                  const blocks = Array.from((table.closest('.sheet-wrapper')||table.parentElement).querySelectorAll('.section-block'));
+                  blocks.forEach((blk,i)=>{
+                    const title = blk.querySelector('thead th') ? blk.querySelector('thead th').textContent.trim() : blk.id;
+                    const btn = document.createElement('button'); btn.className = 'tab-btn ' + (i? 'inactive':'active'); btn.textContent = title;
+                    btn.addEventListener('click', function(){ blocks.forEach(b=>{ b.classList.remove('active'); b.style.display='none'; }); blk.classList.add('active'); blk.style.display='block'; tabs.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); });
+                    tabs.appendChild(btn);
+                  });
+                  card.insertBefore(tabs, card.firstChild);
+                  // initial visibility
+                  const blocks2 = (table.closest('.sheet-wrapper')||table.parentElement).querySelectorAll('.section-block');
+                  blocks2.forEach((b,i)=>{ b.style.display = i===0 ? 'block' : 'none'; if(i===0) b.classList.add('active'); });
+                }
+              });
+            });
+            </script>
+            </tr>
+            <tr>
+              <td class="left">LÍDER DE TURNO</td>
+              <td colspan="8">
+                <select name="lider" class="form-select">
+                  <option value="">Seleccionar el líder</option>
+                  <option value="Enderson Lopez">Enderson Lopez</option>
+                  <option value="Edgar Danielles">Edgar Danielles</option>
+                  <option value="Keneider Lugo">Keneider Lugo</option>
+                  <option value="Adrian García">Adrian García</option>
+                  <option value="Yeffreyn Escalona">Yeffreyn Escalona</option>
+                  <option value="Fernando Carrillo">Fernando Carrillo</option>
+                </select>
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">LIMPIEZA DE GRANO DE CACAO</th>
+            </tr>
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td colspan="8" class="c-green"><input name="s1_orden_lim" type="text" value="" placeholder="Orden de fabricación. Empiece con OF-"></td>
+            </tr>
+            <tr>
+              <td class="left">KG PROCESADOS</td>
+              <td colspan="8" class="c-green"><input name="s1_kg_lim" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">IMPUREZAS</td>
+              <td colspan="8" class="c-pink"><input name="s1_impuresas_lim" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="OperadorLimpieza" class="form-control" placeholder="Nombre del Operador de Limpieza"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="8"><textarea name="s1_obs_lim" placeholder="Observaciones de Limpieza"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">DESCASCARILLADO</th>
+            </tr>
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td colspan="8" class="c-green"><input name="s1_orden_desc" type="text" value="" placeholder="Orden de fabricación. Empiece con OF-"></td>
+            </tr>
+            <tr>
+              <td class="left">KG DE CASCARILLA ENVASADO</td>
+              <td colspan="8" class="c-green"><input name="s1_kg_cascarilla_envasado" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">KG DESPERDICIO</td>
+              <td colspan="8" class="c-pink"><input name="s1_kg_desperdicio" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="Operadordesc" class="form-control" placeholder="Nombre del Operador de Descascarillado"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="8"><textarea name="s1_obs_desc" placeholder="Observaciones de Descascarillado"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">MOLIENDA DE LICOR</th>
+            </tr>
+            <tr>
+              <th class="left">TANQUES DE LICOR</th>
+              <th class="subhead">TANQUE #1</th>
+              <th class="subhead">TANQUE #2</th>
+              <th class="subhead">TANQUE #3</th>
+              <th class="subhead">TANQUE #4</th>
+              <th class="subhead">TANQUE #5</th>
+              <th class="subhead">TANQUE #6</th>
+              <th class="subhead">TANQUE #7</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td class="c-green"><input name="s1_ord_t1" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t2" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t3" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t4" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t5" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="striped"><input name="s1_ord_a331" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="striped"><input name="s1_ord_a321" type="text" value="" placeholder="Orden de fabricación"></td>
+            </tr>
+
+            <tr>
+              <td class="left">LICOR MOLIDO</td>
+              <td class="c-green"><input id="s1_t1_mol" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t2_mol" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t3_mol" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t4_mol" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t5_mol" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped">
+                <input name="s1_t6_mol" type="text" value="N/A" step="0.01" value="N/A" placeholder="bloqueado" readonly>
+              </td>
+              <td class="striped">
+                <input name="s1_t7_mol" type="text" value="N/A" step="0.01" value="N/A" placeholder="bloqueado" readonly>
+              </td>
+            </tr>
+ 
+            <tr>
+              <td class="left">LICOR EN LÍNEA</td>
+              <td class="c-green"><input id="s1_t1_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t2_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t3_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t4_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input id="s1_t5_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped"><input id="s1_a331_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped"><input id="s1_a321_lin" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+
+            <tr>
+              <td class="left">ESTADO FINAL DEL TANQUE</td> 
+                <td><select name="s1_estado_t1"><option value=""></option><option value="Alcalinisando">Alcalinisando</option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t2"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t3"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t4"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t5"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_a331"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_a321"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+              </tr>
+            </tr>
+
+            <tr>
+              <td class="left">TIPO DE LICOR</td>
+                <td><select name="s1_tipo_t1"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t2"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t3"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t4"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t5"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_a331"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_a321"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+            </tr>
+            <tr>
+              <td class="left">SUMA DE LICOR MOLIDO, T1 a T5</td>       
+              <td class="c-green-strong" colspan="9"><input id="s1_licor_mol_total" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+            </tr>
+
+            <tr>
+              <td class="left">SUMA DE LICOR EN LÍNEA, T1 a T7</td>
+              <td class="c-green-strong" colspan="9"><input id="s1_licor_linea_total" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+            <tr>
+              <td class="left">KG DESPERDICIOS DE MOLIENDA</td>
+              <td colspan="8" class="c-pink"><input name="s1_des_t1" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="Operadormoli" class="form-control" placeholder="Nombre del Operador de Molienda"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="7"><textarea name="s1_obs_moli" placeholder="Observaciones de Molienda"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">PRENSA</th>
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="" class="subhead">MANTECA PRENSADA</th>
+                <th colspan="" class="subhead">MANTECA TURBIA</th>
+                <th colspan="3" class="subhead">TORTA PRENSADA</th>
+                <th colspan="2" class="subhead">LICOR PRENSADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="2" class="c-green"><input name="s1_orden_mp" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="3" class="c-green"><input name="s1_orden_tp" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="2" class="c-green"><input name="s1_orden_lp" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="1" class="c-green"><input name="s1_kg_lp" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="1" class="c-green"><input name="s1_kg_mantecaturb" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-green"><input name="s1_kg_mant" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-green-strong"><input id="s1_kg_desc" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">N° PRENSADAS</td>
+                <td colspan="8" class="c-green"><input name="s1_npr_lp" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des1" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorprens" class="form-control" placeholder="Nombre del Operador de Prensa"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_prens" placeholder="Observaciones de Prensa"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">ENVASADO DE MANTECA</th>
+            </tr>
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="8" class="c-green"><input name="s1_orden_env" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_env" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_env" type="text" value="" placeholder="Lote"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8 " class="c-pink"><input name="s1_des_env" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadormanteca" class="form-control" placeholder="Nombre del Operador de Manteca"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_env" placeholder="Observaciones de Envasado de Manteca"></textarea></td>
+              </tr>
+            </tbody>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+              <tr>
+                <th colspan="9" class="subhead">ENVASADO DE TORTA</th>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="8" class="c-green"><input name="s1_orden_torta" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_torta" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_torta" type="text" value="" placeholder="Lote"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8 " class="c-pink"><input name="s1_des_torta" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadortorta" class="form-control" placeholder="Nombre del Operador de Torta"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_torta" placeholder="Observaciones de Envasado de Torta"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">APH</th>
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="4" class="subhead">PRODUCTO EN PROCESO</th>
+                <th colspan="4" class="subhead">DESCARGA DE PRODUCTO</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="4" class="c-green"><input name="s1_ord_proceso" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="4" class="c-green"><input name="s1_ord_descarga" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="4" class="c-green"><input name="s1_kg_proceso" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-green"><input name="s1_kg_descarga" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="4" class="striped">
+                  <input name="s1_lote_proceso" type="text" value="N/A" placeholder="Campo bloqueado" readonly>
+                </td>
+                <td colspan="4" class="c-green"><input name="s1_lote_descarga" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              <tr>
+                <td class="left">TIPO</td>
+                <td colspan="4" class="c-green"><select name="s1_tipo_proceso"><option value=""></option><option value="Alcalino CIVEN">Alcalino CIVEN</option><option value="Alcalino Polar">Alcalino Polar</option><option value="Hiperalcalino Nederland">Hiperalcalino Nederland</option><option value="Hiperalcalino Mondelez">Hiperalcalino Mondelez</option></select></td>
+                <td colspan="4" class="c-green"><select name="s1_tipo_descarga"><option value=""></option><option value="Alcalino CIVEN">Alcalino CIVEN</option><option value="Alcalino Polar">Alcalino Polar</option><option value="Hiperalcalino Nederland">Hiperalcalino Nederland</option><option value="Hiperalcalino Mondelez">Hiperalcalino Mondelez</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">N° BATCH</td>
+                <td colspan="4" class="c-green"><input name="s1_batch_proceso" type="text" value="" placeholder="N° Batch"></td>
+                <td colspan="4" class="c-green"><input name="s1_batch_descarga" type="text" value="" placeholder="N° Batch"></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_proceso" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadoraph" class="form-control" placeholder="Nombre del Operador de APH"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="4"><textarea name="s1_obs_proceso" placeholder="Observación de Producto en Proceso"></textarea></td>
+                <td colspan="4"><textarea name="s1_obs_descarga" placeholder="Observación de Descarga de Producto"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">PULVERIZADO Y ENSACADO</th>
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="4" class="subhead">PULVERIZADOR</th>
+                <th colspan="4" class="subhead">ENSACADO DE POLVO</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_pulverizado" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="4" class="c-green"><input name="s1_kg_pulverizado" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-green"><input name="s1_kg_ensacado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="4" class="striped">
+                  <input name="s1_lote_pulverizado" type="text" value="N/A" placeholder="Campo bloqueado" readonly>
+                </td>
+                <td colspan="4" class="c-green"><input name="s1_lote_ensacado" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="4" class="c-pink"><input name="s1_des_pulverizado" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-pink"><input name="s1_des_ensacado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="4"><input type="text" name="Operadorpulverizado" class="form-control" placeholder="Nombre del Operador de Pulverizado"></td>
+                <td colspan="4"><input type="text" name="Operadorensacado" class="form-control" placeholder="Nombre del Operador de Envasado"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_pulverizado" placeholder="Observación de Pulverizado y Envasado de Polvo"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="8" class="subhead">ENVASADO DE LICOR</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_licor" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_licor" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_licor" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">PRESENTACION DE ENVASE</td>
+                <td colspan="8" class="c-green"><select name="s1_presentacion_licor"><option value=""></option><option value="Licor en Kibbles">Licor en Kibbles</option><option value="Licor en Bloques">Licor en Bloques</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_licor" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorlicor" class="form-control" placeholder="Nombre del Operador de Envasado de Licor"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_licor" placeholder="Observación de Envasado de Licor"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="8" class="subhead">PROCESO DE CONCHADO</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_conchado" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_conchado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">SABOR DE PRODUCTO</td>
+                <td colspan="8" class="c-green"><select name="s1_sabor_conchado"><option value=""></option><option value="Bitter">Bitter</option><option value="Leche">Leche</option><option value="Blanco">Blanco</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">N° DE CONCHA</td>
+                <td colspan="8" class="c-green"><input name="s1_concha_conchado" type="number" value="" placeholder="N° de concha"></td>
+              </tr>
+              <tr>
+                <td class="left">SISTEMA DE CONCHA</td>
+                <td colspan="8" class="c-green"><select name="s1_sistema_conchado"><option value=""></option><option value="Llovera">Llovera</option><option value="Macintyre">Macintyre</option><option value="Buhler">Buhler</option></select></td>
+
+              </tr>
+              <tr>
+                <td class="left">ESTATUS DEL PROCESO</td>
+                <td colspan="8" class="c-green"><select name="s1_estatus_conchado"><option value=""></option><option value="Vacia">Vacia</option><option value="Refinando">Refinando</option><option value="Moldeando">Moldeando</option><option value="Cargando">Cargando</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_conchado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorconchado" class="form-control" placeholder="Nombre del Operador de Proceso de Conchado"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_conchado" placeholder="Observación de Proceso de Conchado"></textarea></td>
+              </tr>
+            </tbody>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+            <tr>
+              <th colspan="9" class="subhead">MOLDEO DE COBERTURAS</th>
+            </tr>
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="2" class="subhead">LINEA DE GOTAS MACINTYRE</th>
+                <th colspan="3" class="subhead">LINEA DE GOTAS BUHLER</th>
+                <th colspan="2" class="subhead">LINEA DE TABLETAS</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="2" class="c-green"><input name="s1_ord_macintyre" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="3" class="c-green"><input name="s1_ord_buhler" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="2" class="c-green"><input name="s1_ord_tabletas" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="2" class="c-green"><input name="s1_kg_macintyre" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-green"><input name="s1_kg_buhler" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-green"><input name="s1_kg_tabletas" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="2" class="c-green"><input name="s1_lote_macintyre" type="text" value="" placeholder="Lote"></td>
+                <td colspan="3" class="c-green"><input name="s1_lote_buhler" type="text" value="" placeholder="Lote"></td>
+                <td colspan="2" class="c-green"><input name="s1_lote_tabletas" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="2" class="c-pink"><input name="s1_des_macintyre" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-pink"><input name="s1_des_buhler" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-pink"><input name="s1_des_tabletas" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="2"><input type="text" name="Operadormacintyre" class="form-control" placeholder="Nombre del Operador de Macintyre"></td>
+                <td colspan="3"><input type="text" name="Operadorbuhler" class="form-control" placeholder="Nombre del Operador de Buhler"></td>
+                <td colspan="2"><input type="text" name="Operadortabletas" class="form-control" placeholder="Nombre del Operador de Tabletas"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="2"><textarea name="s1_obs_macintyre" placeholder="Observación de Producto en Macintyre"></textarea></td>
+                <td colspan="3"><textarea name="s1_obs_buhler" placeholder="Observación de Producto en Buhler"></textarea></td>
+                <td colspan="2"><textarea name="s1_obs_tabletas" placeholder="Observación de Producto en Tabletas"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+              <tr>
+                <th colspan="9" class="subhead">REENVASADOS - RETAIL</th>
+              </tr>
+              <thead>
+                <tr>
+                  <th class="left"></th>
+                  <th colspan="4" class="subhead">REENVASADO DE POLVO</th>
+                  <th colspan="4" class="subhead">REENVASADO DE GOTAS</th>
+                </tr>
+              </thead> 
+              <tbody>
+                <tr>
+                  <td class="left">ORDEN DE FABRICACIÓN</td> 
+                  <td colspan="4" class="c-green"><input name="s1_ord_reenvpolvo" type="text" value="" placeholder="Orden de fabricación"></td>
+                  <td colspan="4" class="c-green"><input name="s1_ord_reenvgotas" type="text" value="" placeholder="Orden de fabricación"></td>
+                </tr> 
+                <tr>
+                  <td class="left">KG PROCESADOS</td>
+                  <td colspan="4" class="c-green"><input name="s1_kg_reenvpolvo" type="number" step="0.01" value="" placeholder="0.0"></td>
+                  <td colspan="4" class="c-green"><input name="s1_kg_reenvgotas" type="number" step="0.01" value="" placeholder="0.0"></td>
+                </tr>
+                <tr>
+                  <td class="left">LOTE</td>
+                  <td colspan="4" class="c-green"><input name="s1_lote_reenvpolvo" type="text" value="" placeholder="Lote"></td>
+                  <td colspan="4" class="c-green"><input name="s1_lote_reenvgotas" type="text" value="" placeholder="Lote"></td>
+                </tr>
+                <tr>
+                  <td class="left">KG DESPERDICIOS</td>
+                  <td colspan="4" class="c-pink"><input name="s1_des_reenvpolvo" type="number" step="0.01" value="" placeholder="0.0"></td>
+                  <td colspan="4" class="c-pink"><input name="s1_des_reenvgotas" type="number" step="0.01" value="" placeholder="0.0"></td>
+                </tr>
+                <tr>
+                  <td class="left">OPERADOR</td>
+                  <td colspan="4"><input type="text" name="Operadorreenvpolvo" class="form-control" placeholder="Nombre del Operador de Reenvasado de Polvo"></td>
+                  <td colspan="4"><input type="text" name="Operadorreenvgotas" class="form-control" placeholder="Nombre del Operador de Reenvasado de Gotas"></td>
+                </tr>
+                <tr>
+                  <td class="left">OBSERVACIONES</td>
+                  <td colspan="4"><textarea name="s1_obs_reenvpolvo" placeholder="Observación de Reenvasado de Polvo"></textarea></td>
+                  <td colspan="4"><textarea name="s1_obs_reenvgotas" placeholder="Observación de Reenvasado de Gotas"></textarea></td>
+                </tr>
+              </tbody>
+            </tbody>
+          </table>
+        </form>
+      <div class="controls">
+        <button class="btn primary" onclick="saveDataToExcel()">💾 Guardar en Excel</button>
+        <button class="btn" onclick="clearMonthlyRecord()">🗑️ Limpiar Registro Mensual</button>
+        <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn" id="add-area-btn">➕ Agregar un área</button>
+        <select id="area-select" style="display: none;">
+          <option value="">Selecciona un área</option>
+          <option value="limpieza">Limpieza de grano de cacao</option>
+          <option value="descascarillado">Descascarillado</option>
+          <option value="molienda">Molienda de licor</option>
+          <option value="prensa">Prensa</option>
+          <option value="envmanteca">Envasado de manteca</option>
+          <option value="envtorta">Envasado de torta</option>
+          <option value="aph">APH</option>
+          <option value="pulverizado">Pulverizado y ensacado</option>
+          <option value="envlicor">Envasado de licor</option>
+          <option value="conchado">Proceso de conchado</option>
+          <option value="moldeo">Moldeo de cobertura</option>
+          <option value="renvasados">Reenvasados - retail</option>
+        </select>
+        <button class="btn" id="remove-area-btn">➖ Remover áreas agregadas</button>
+        <button class="btn" onclick="logout()">🚪 Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+function updateSums() {
+    // Suma de Licor Molido T1 a T5
+    let totalMolido = 0;
+    for (let i = 1; i <= 5; i++) {
+        totalMolido += parseFloat(document.getElementById(`s1_t${i}_mol`).value) || 0;
+    }
+    document.getElementById('s1_licor_mol_total').value = totalMolido.toFixed(1);
+
+    // Suma de Licor en Línea T1 a T7 (T1-T5, A331, A321)
+    let totalLinea = 0;
+    for (let i = 1; i <= 5; i++) {
+        totalLinea += parseFloat(document.getElementById(`s1_t${i}_lin`).value) || 0;
+    }
+    totalLinea += parseFloat(document.getElementById('s1_a331_lin').value) || 0;
+    totalLinea += parseFloat(document.getElementById('s1_a321_lin').value) || 0;
+    document.getElementById('s1_licor_linea_total').value = totalLinea.toFixed(1);
+}
+
+function updateLicorPrensado() {
+    // Suma de KG PROCESADOS: Manteca Prensada + Manteca Turbia + Torta Prensada
+    let kgLp = parseFloat(document.getElementsByName('s1_kg_lp')[0].value) || 0;
+    let kgMantecaturb = parseFloat(document.getElementsByName('s1_kg_mantecaturb')[0].value) || 0;
+    let kgMant = parseFloat(document.getElementsByName('s1_kg_mant')[0].value) || 0;
+    let total = kgLp + kgMantecaturb + kgMant;
+    document.getElementById('s1_kg_desc').value = total.toFixed(2);
+}
+
+function saveDataToExcel() {
+    try {
+    const form = document.getElementById("section1-form");
+    
+    // Helper function to get value safely
+    function getValue(selector) {
+        let el = document.querySelector(`[name="${selector}"]`);
+        if (!el) el = document.getElementById(selector);
+        return el ? el.value : '';
+    }
+    
+    // 1. Obtener valores comunes de encabezado
+    const fecha = getValue('fecha');
+    const turno = getValue('turno');
+    const lider = getValue('lider');
+
+    // 2. Cálculos de Sumas Totales
+    let totalMolido = 0;
+    let totalLinea = 0;
+    for (let i = 1; i <= 5; i++) {
+        totalMolido += parseFloat(document.getElementById(`s1_t${i}_mol`).value) || 0;
+        totalLinea += parseFloat(document.getElementById(`s1_t${i}_lin`).value) || 0;
+    }
+    // Agregar A331 y A321 para Licor en Línea
+    totalLinea += parseFloat(document.getElementById('s1_a331_lin').value) || 0;
+    totalLinea += parseFloat(document.getElementById('s1_a321_lin').value) || 0;
+    // Actualizar visualmente en el HTML
+    document.getElementById('s1_licor_mol_total').value = totalMolido.toFixed(1);
+    document.getElementById('s1_licor_linea_total').value = totalLinea.toFixed(1);
+
+    // 3. Estructura de datos para el Excel
+    const rows = [];
+
+    // Cargar registros anteriores
+    const previousRecords = JSON.parse(localStorage.getItem('productionRecords')) || [];
+
+    // --- SECCIÓN: LIMPIEZA ---
+    rows.push({
+        "ÁREA": "LIMPIEZA DE GRANO DE CACAO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('OperadorLimpieza'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_lim'), "KG PROCESADOS": getValue('s1_kg_lim'), "IMPUREZAS": getValue('s1_impuresas_lim'), "OBSERVACIONES": getValue('s1_obs_lim')
+    });
+
+    // --- SECCIÓN: TOSTADOR/CASCARILLA (DESCASCARILLADO) ---
+    rows.push({
+        "ÁREA": "TOSTADOR/CASCARILLA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadordesc'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_desc'), "KG DE CASCARILLA ENVASADA": getValue('s1_kg_cascarilla_envasado'), "KG DESPERDICIOS": getValue('s1_kg_desperdicio'), "OBSERVACIONES": getValue('s1_obs_desc')
+    });
+
+    // --- SECCIÓN: TANQUES ---
+    const tanques = ["t1", "t2", "t3", "t4", "t5", "a331", "a321"];
+    tanques.forEach(t => {
+        let filaTanque = {
+            "ÁREA": "TANQUE " + t.toUpperCase(), "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadormoli'),
+            "TANQUE": t.toUpperCase(),
+            "ORDEN DE FABRICACIÓN": getValue(`s1_ord_${t}`),
+            "LICOR MOLIDO": getValue(`s1_${t}_mol`),
+            "LICOR EN LÍNEA": getValue(`s1_${t}_lin`),
+            "ESTADO FINAL DEL TANQUE": getValue(`s1_estado_${t}`),
+            "TIPO DE LICOR": getValue(`s1_tipo_${t}`),
+            "KG DESPERDICIOS DE MOLIENDA": getValue(`s1_des_${t}`),
+            "OBSERVACIONES": getValue('s1_obs_moli')
+            
+        };
+        if (t === "t5") {
+            filaTanque["SUMA TOTAL LICOR MOLIDO"] = totalMolido.toFixed(1);
+        }
+        if (t === "a321") {
+            filaTanque["SUMA TOTAL LICOR EN LÍNEA"] = totalLinea.toFixed(1);
+        }
+        rows.push(filaTanque);
+    });
+
+    // --- SECCIÓN: PRENSA ---
+    rows.push({
+        "ÁREA": "MANTECA PRENSADA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorprens'), "KG DESPERDICIOS": getValue('s1_des1'), "OBSERVACIONES": getValue('s1_obs_prens'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_mp'), "KG PROCESADOS": getValue('s1_kg_lp')
+    });
+    rows.push({
+        "ÁREA": "MANTECA TURBIA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorprens'), "KG DESPERDICIOS": getValue('s1_des1'), "OBSERVACIONES": getValue('s1_obs_prens'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_mp'), "KG PROCESADOS": getValue('s1_kg_mantecaturb')
+    });
+    rows.push({
+        "ÁREA": "TORTA PRENSADA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorprens'), "KG DESPERDICIOS": getValue('s1_des1'), "OBSERVACIONES": getValue('s1_obs_prens'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_tp'), "KG PROCESADOS": getValue('s1_kg_mant')
+    });
+    rows.push({
+        "ÁREA": "LICOR PRENSADO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorprens'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_lp'), "N° PRENSADAS": getValue('s1_npr_lp'), "KG DESPERDICIOS": getValue('s1_des1'), "OBSERVACIONES": getValue('s1_obs_prens'), "SUMA DE MANTECA.P/MANTECA.T/TORTA.P": getValue('s1_kg_desc'),
+    });
+
+    // --- SECCIÓN: ENVASADO DE MANTECA ---
+    rows.push({
+        "ÁREA": "ENVASADO DE MANTECA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadormanteca'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_env'), "KG PROCESADOS": getValue('s1_kg_env'), "LOTE": getValue('s1_lote_env'), "KG DESPERDICIOS": getValue('s1_des_env'), "OBSERVACIONES": getValue('s1_obs_env')
+    });
+
+    // --- SECCIÓN: ENVASADO DE TORTA ---
+    rows.push({
+        "ÁREA": "ENVASADO DE TORTA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadortorta'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_orden_torta'), "KG PROCESADOS": getValue('s1_kg_torta'), "LOTE": getValue('s1_lote_torta'), "KG DESPERDICIOS": getValue('s1_des_torta'), "OBSERVACIONES": getValue('s1_obs_torta')
+    });
+
+    // --- SECCIÓN: APH ---
+    rows.push({
+        "ÁREA": "(APH) PRUDUCTO EN PROCESO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadoraph'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_proceso'), "KG PROCESADOS": getValue('s1_kg_proceso'), "LOTE": getValue('s1_lote_proceso'), "TIPO": getValue('s1_tipo_proceso'), "N° BATCH": getValue('s1_batch_proceso'), "KG DESPERDICIOS": getValue('s1_des_proceso'), "OBSERVACIONES": getValue('s1_obs_proceso')
+    });
+    rows.push({
+        "ÁREA": "(APH) DESCARGA DE DESCARGA", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadoraph'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_descarga'), "KG PROCESADOS": getValue('s1_kg_descarga'), "LOTE": getValue('s1_lote_descarga'), "TIPO": getValue('s1_tipo_descarga'), "N° BATCH": getValue('s1_batch_descarga'), "KG DESPERDICIOS": getValue('s1_des_proceso'), "OBSERVACIONES": getValue('s1_obs_descarga')
+    });
+
+    // --- SECCIÓN: PULVERIZADOR ---
+    rows.push({
+        "ÁREA": "PULVERIZADOR", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorpulverizado'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_pulverizado'), "KG PROCESADOS": getValue('s1_kg_pulverizado'), "LOTE": getValue('s1_lote_pulverizado'), "KG DESPERDICIOS": getValue('s1_des_pulverizado'), "OBSERVACIONES": getValue('s1_obs_pulverizado')
+    });
+
+    // --- SECCIÓN: ENSACADO ---
+    rows.push({
+        "ÁREA": "ENSACADO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorensacado'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_pulverizado'), "KG PROCESADOS": getValue('s1_kg_ensacado'), "LOTE": getValue('s1_lote_ensacado'), "KG DESPERDICIOS": getValue('s1_des_ensacado'), "OBSERVACIONES": getValue('s1_obs_pulverizado')
+    });
+
+    // --- SECCIÓN: ENVASADO DE LICOR ---
+    rows.push({
+        "ÁREA": "ENVASADO DE LICOR", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorlicor'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_licor'), "KG PROCESADOS": getValue('s1_kg_licor'), "LOTE": getValue('s1_lote_licor'), "PRESENTACIÓN DE ENVASE": getValue('s1_presentacion_licor'), "KG DESPERDICIOS": getValue('s1_des_licor'), "OBSERVACIONES": getValue('s1_obs_licor')
+    });
+
+    // --- SECCIÓN: PROCESO DE CONCHADO ---
+    rows.push({
+        "ÁREA": "PROCESO DE CONCHADO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorconchado'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_conchado'), "KG PROCESADOS": getValue('s1_kg_conchado'), "SABOR DE PRODUCTO": getValue('s1_sabor_conchado'), "N° DE CONCHA": getValue('s1_concha_conchado'), "SISTEMA DE CONCHA": getValue('s1_sistema_conchado'), "ESTATUS DEL PROCESO": getValue('s1_estatus_conchado'), "KG DESPERDICIOS": getValue('s1_des_conchado'), "OBSERVACIONES": getValue('s1_obs_conchado')
+    });
+
+    // --- SECCIÓN: MOLDEO ---
+    rows.push({
+        "ÁREA": "LINEA GOTAS MACINTYRE", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadormacintyre'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_macintyre'), "KG PROCESADOS": getValue('s1_kg_macintyre'), "LOTE": getValue('s1_lote_macintyre'), "KG DESPERDICIOS": getValue('s1_des_macintyre'), "OBSERVACIONES": getValue('s1_obs_macintyre')
+    });
+    rows.push({
+        "ÁREA": "LINEA GOTAS BUHLER", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorbuhler'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_buhler'), "KG PROCESADOS": getValue('s1_kg_buhler'), "LOTE": getValue('s1_lote_buhler'), "KG DESPERDICIOS": getValue('s1_des_buhler'), "OBSERVACIONES": getValue('s1_obs_buhler')
+    });
+    rows.push({
+        "ÁREA": "LINEA TABLETAS", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadortabletas'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_tabletas'), "KG PROCESADOS": getValue('s1_kg_tabletas'), "LOTE": getValue('s1_lote_tabletas'), "KG DESPERDICIOS": getValue('s1_des_tabletas'), "OBSERVACIONES": getValue('s1_obs_tabletas')
+    });
+
+    // --- SECCIÓN: RENVASADOS ---
+    rows.push({
+        "ÁREA": "REENVASADO POLVO", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorreenvpolvo'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_reenvpolvo'), "KG PROCESADOS": getValue('s1_kg_reenvpolvo'), "LOTE": getValue('s1_lote_reenvpolvo'), "KG DESPERDICIOS": getValue('s1_des_reenvpolvo'), "OBSERVACIONES": getValue('s1_obs_reenvpolvo')
+    });
+    rows.push({
+        "ÁREA": "REENVASADO GOTAS", "FECHA": fecha, "TURNO": turno, "LÍDER": lider, "OPERADOR": getValue('Operadorreenvgotas'),
+        "ORDEN DE FABRICACIÓN": getValue('s1_ord_reenvgotas'), "KG PROCESADOS": getValue('s1_kg_reenvgotas'), "LOTE": getValue('s1_lote_reenvgotas'), "KG DESPERDICIOS": getValue('s1_des_reenvgotas'), "OBSERVACIONES": getValue('s1_obs_reenvgotas')
+    });
+
+    // --- ÁREAS AGREGADAS ---
+    const addedAreas = document.querySelectorAll('.added-area');
+    const addedSufsByType = {};
+    addedAreas.forEach(node => {
+        const areaType = node.getAttribute('data-area-type');
+        const inputs = node.querySelectorAll('input, textarea, select');
+        for (const inp of inputs) {
+            const name = inp.name;
+            if (name) {
+                const match = name.match(/_add(\d+)$/);
+                if (match) {
+                    const suf = match[0];
+                    if (!addedSufsByType[areaType]) addedSufsByType[areaType] = new Set();
+                    addedSufsByType[areaType].add(suf);
+                }
+            }
+        }
+    });
+    for (const [areaType, sufs] of Object.entries(addedSufsByType)) {
+        for (const suf of sufs) {
+            if (areaType === 'limpieza') {
+                rows.push({
+                    "ÁREA": "LIMPIEZA DE GRANO DE CACAO",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('OperadorLimpieza' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_lim' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_lim' + suf),
+                    "IMPUREZAS": getValue('s1_impuresas_lim' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_lim' + suf)
+                });
+            } else if (areaType === 'descascarillado') {
+                rows.push({
+                    "ÁREA": "TOSTADOR/CASCARILLA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadordesc' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_desc' + suf),
+                    "KG DE CASCARILLA ENVASADA": getValue('s1_kg_cascarilla_envasado' + suf),
+                    "KG DESPERDICIOS": getValue('s1_kg_desperdicio' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_desc' + suf)
+                });
+            } else if (areaType === 'molienda') {
+                const tanques = ["t1", "t2", "t3", "t4", "t5", "a331", "a321"];
+                tanques.forEach(t => {
+                    let filaTanque = {
+                        "ÁREA": "TANQUE " + t.toUpperCase(),
+                        "FECHA": fecha,
+                        "TURNO": turno,
+                        "LÍDER": lider,
+                        "OPERADOR": getValue('Operadormoli' + suf),
+                        "TANQUE": t.toUpperCase(),
+                        "ORDEN DE FABRICACIÓN": getValue(`s1_ord_${t}${suf}`),
+                        "LICOR MOLIDO": getValue(`s1_${t}_mol${suf}`),
+                        "LICOR EN LÍNEA": getValue(`s1_${t}_lin${suf}`),
+                        "ESTADO FINAL DEL TANQUE": getValue(`s1_estado_${t}${suf}`),
+                        "TIPO DE LICOR": getValue(`s1_tipo_${t}${suf}`),
+                        "KG DESPERDICIOS DE MOLIENDA": getValue(`s1_des_${t}${suf}`),
+                        "OBSERVACIONES": getValue('s1_obs_moli' + suf)
+                    };
+                // Añadir totales por sufijo en las filas correspondientes
+                if (t === 't5') {
+                  filaTanque["SUMA TOTAL LICOR MOLIDO"] = getValue('s1_licor_mol_total' + suf) || '';
+                }
+                if (t === 'a321') {
+                  filaTanque["SUMA TOTAL LICOR EN LÍNEA"] = getValue('s1_licor_linea_total' + suf) || '';
+                }
+                rows.push(filaTanque);
+                });
+            } else if (areaType === 'envmanteca') {
+                rows.push({
+                    "ÁREA": "ENVASADO DE MANTECA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadormanteca' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_env' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_env' + suf),
+                    "LOTE": getValue('s1_lote_env' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_env' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_env' + suf)
+                });
+            } else if (areaType === 'prensa') {
+              rows.push({
+                "ÁREA": "MANTECA PRENSADA",
+                "FECHA": fecha,
+                "TURNO": turno,
+                "LÍDER": lider,
+                "OPERADOR": getValue('Operadorprens' + suf),
+                "ORDEN DE FABRICACIÓN": getValue('s1_orden_mp' + suf),
+                "KG PROCESADOS": getValue('s1_kg_lp' + suf),
+                "KG DESPERDICIOS": getValue('s1_des1' + suf),
+                "OBSERVACIONES": getValue('s1_obs_prens' + suf)
+              });
+                rows.push({
+                    "ÁREA": "MANTECA TURBIA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorprens' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_mp' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_mantecaturb' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des1' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_prens' + suf)
+                });
+                rows.push({
+                    "ÁREA": "TORTA PRENSADA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorprens' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_tp' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_mant' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des1' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_prens' + suf)
+                });
+                rows.push({
+                  "ÁREA": "LICOR PRENSADO",
+                  "FECHA": fecha,
+                  "TURNO": turno,
+                  "LÍDER": lider,
+                  "OPERADOR": getValue('Operadorprens' + suf),
+                  "ORDEN DE FABRICACIÓN": getValue('s1_orden_lp' + suf),
+                  "N° PRENSADAS": getValue('s1_npr_lp' + suf),
+                  "KG DESPERDICIOS": getValue('s1_des1' + suf),
+                  "OBSERVACIONES": getValue('s1_obs_prens' + suf),
+                  "SUMA DE MANTECA.P/MANTECA.T/TORTA.P": getValue('s1_kg_desc' + suf)
+                });
+            } else if (areaType === 'envtorta') {
+                rows.push({
+                    "ÁREA": "ENVASADO DE TORTA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadortorta' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_orden_torta' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_torta' + suf),
+                    "LOTE": getValue('s1_lote_torta' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des1' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_torta' + suf)
+                });
+            } else if (areaType === 'aph') {
+                rows.push({
+                    "ÁREA": "(APH) PRUDUCTO EN PROCESO",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadoraph' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_proceso' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_proceso' + suf),
+                    "LOTE": getValue('s1_lote_proceso' + suf),
+                    "TIPO": getValue('s1_tipo_proceso' + suf),
+                    "N° BATCH": getValue('s1_batch_proceso' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_proceso' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_proceso' + suf)
+                });
+                rows.push({
+                    "ÁREA": "(APH) DESCARGA DE DESCARGA",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadoraph' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_descarga' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_descarga' + suf),
+                    "LOTE": getValue('s1_lote_descarga' + suf),
+                    "TIPO": getValue('s1_tipo_descarga' + suf),
+                    "N° BATCH": getValue('s1_batch_descarga' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_proceso' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_descarga' + suf)
+                });
+            } else if (areaType === 'pulverizado') {
+                rows.push({
+                    "ÁREA": "PULVERIZADOR",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorpulverizado' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_pulverizado' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_pulverizado' + suf),
+                    "LOTE": getValue('s1_lote_pulverizado' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_pulverizado' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_pulverizado' + suf)
+                });
+                rows.push({
+                    "ÁREA": "ENSACADO",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorensacado' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_pulverizado' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_ensacado' + suf),
+                    "LOTE": getValue('s1_lote_ensacado' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_ensacado' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_pulverizado' + suf)
+                });
+            } else if (areaType === 'envlicor') {
+                rows.push({
+                    "ÁREA": "ENVASADO DE LICOR",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorlicor' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_licor' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_licor' + suf),
+                    "LOTE": getValue('s1_lote_licor' + suf),
+                    "PRESENTACIÓN DE ENVASE": getValue('s1_presentacion_licor' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_licor' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_licor' + suf)
+                });
+            } else if (areaType === 'conchado') {
+                rows.push({
+                    "ÁREA": "PROCESO DE CONCHADO",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorconchado' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_conchado' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_conchado' + suf),
+                    "SABOR DE PRODUCTO": getValue('s1_sabor_conchado' + suf),
+                    "N° DE CONCHA": getValue('s1_concha_conchado' + suf),
+                    "SISTEMA DE CONCHA": getValue('s1_sistema_conchado' + suf),
+                    "ESTATUS DEL PROCESO": getValue('s1_estatus_conchado' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_conchado' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_conchado' + suf)
+                });
+            } else if (areaType === 'moldeo') {
+                rows.push({
+                    "ÁREA": "LINEA GOTAS MACINTYRE",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadormacintyre' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_macintyre' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_macintyre' + suf),
+                    "LOTE": getValue('s1_lote_macintyre' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_macintyre' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_macintyre' + suf)
+                });
+                rows.push({
+                    "ÁREA": "LINEA GOTAS BUHLER",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorbuhler' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_buhler' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_buhler' + suf),
+                    "LOTE": getValue('s1_lote_buhler' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_buhler' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_buhler' + suf)
+                });
+                rows.push({
+                    "ÁREA": "LINEA TABLETAS",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadortabletas' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_tabletas' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_tabletas' + suf),
+                    "LOTE": getValue('s1_lote_tabletas' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_tabletas' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_tabletas' + suf)
+                });
+            } else if (areaType === 'renvasados') {
+                rows.push({
+                    "ÁREA": "REENVASADO POLVO",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorreenvpolvo' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_reenvpolvo' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_reenvpolvo' + suf),
+                    "LOTE": getValue('s1_lote_reenvpolvo' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_reenvpolvo' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_reenvpolvo' + suf)
+                });
+                rows.push({
+                    "ÁREA": "REENVASADO GOTAS",
+                    "FECHA": fecha,
+                    "TURNO": turno,
+                    "LÍDER": lider,
+                    "OPERADOR": getValue('Operadorreenvgotas' + suf),
+                    "ORDEN DE FABRICACIÓN": getValue('s1_ord_reenvgotas' + suf),
+                    "KG PROCESADOS": getValue('s1_kg_reenvgotas' + suf),
+                    "LOTE": getValue('s1_lote_reenvgotas' + suf),
+                    "KG DESPERDICIOS": getValue('s1_des_reenvgotas' + suf),
+                    "OBSERVACIONES": getValue('s1_obs_reenvgotas' + suf)
+                });
+            }
+        }
+    }
+
+    // Añadir información del usuario que está guardando
+    const usuario = localStorage.getItem('user') || localStorage.getItem('username') || '';
+    const usernameAccount = localStorage.getItem('username') || '';
+    rows.forEach(r => {
+      r['USUARIO'] = usuario;
+    });
+
+    // Agregar al registro
+    const allRecords = [...previousRecords, ...rows];
+    localStorage.setItem('productionRecords', JSON.stringify(allRecords));
+
+    // 4. Generar el archivo Excel con todos los registros
+    const worksheet = XLSX.utils.json_to_sheet(allRecords);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Registro_Produccion");
+
+    // Guardar archivo
+    XLSX.writeFile(workbook, `Registro_Produccion_${new Date().toISOString().split('T')[0]}.xlsx`);
+    } catch (e) {
+        alert('Error al guardar en Excel: ' + e.message);
+        console.error(e);
+    }
+}
+
+// Agregar event listeners para actualizar sumas automáticamente
+document.addEventListener('DOMContentLoaded', function() {
+    // Inputs para Licor Molido (T1-T5)
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`s1_t${i}_mol`).addEventListener('input', updateSums);
+    }
+    // Inputs para Licor en Línea (T1-T5, A331, A321)
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`s1_t${i}_lin`).addEventListener('input', updateSums);
+    }
+    document.getElementById('s1_a331_lin').addEventListener('input', updateSums);
+    document.getElementById('s1_a321_lin').addEventListener('input', updateSums);
+    
+    // Inputs para Licor Prensado (Manteca Prensada, Manteca Turbia, Torta Prensada)
+    document.getElementsByName('s1_kg_lp')[0].addEventListener('input', updateLicorPrensado);
+    document.getElementsByName('s1_kg_mantecaturb')[0].addEventListener('input', updateLicorPrensado);
+    document.getElementsByName('s1_kg_mant')[0].addEventListener('input', updateLicorPrensado);
+});
+</script>
+<script>
+function clearMonthlyRecord() {
+  // Cambia el valor de CLEAR_KEY por la clave que desees usar
+  const CLEAR_KEY = '1234ABCD';
+  const entrada = prompt('Introduce la clave de seguridad para limpiar el registro mensual:');
+  if (entrada === null) return; // el usuario canceló el prompt
+  if (entrada === CLEAR_KEY) {
+    if (confirm('¿Estás seguro de que quieres limpiar el registro mensual? Esta acción no se puede deshacer.')) {
+      localStorage.removeItem('productionRecords');
+      alert('Registro mensual limpiado.');
+    }
+  } else {
+    alert('Clave incorrecta. Acción cancelada.');
+  }
+}
+</script>
+<script>
+// Funciones para agregar áreas dinámicamente
+const areaTemplates = {};
+let areaCounter = 0; // contador para generar sufijos únicos en áreas añadidas
+
+areaTemplates['limpieza'] = (suf) => `
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td colspan="8" class="c-green"><input name="s1_orden_lim${suf}" type="text" value="" placeholder="Orden de fabricación. Empiece con OF"></td>
+            </tr>
+            <tr>
+              <td class="left">KG PROCESADOS</td>
+              <td colspan="8" class="c-green"><input name="s1_kg_lim${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">IMPUREZAS</td>
+              <td colspan="8" class="c-pink"><input name="s1_impuresas_lim${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="OperadorLimpieza${suf}" class="form-control" placeholder="Nombre del Operador de Limpieza"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="8"><textarea name="s1_obs_lim${suf}" placeholder="Observaciones de Limpieza"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>`;
+
+areaTemplates['descascarillado'] = (suf) => `
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td colspan="8" class="c-green"><input name="s1_orden_desc${suf}" type="text" value="" placeholder="Orden de fabricación. Empiece con OF"></td>
+            </tr>
+            <tr>
+              <td class="left">KG DE CASCARILLA ENVASADO</td>
+              <td colspan="8" class="c-green"><input name="s1_kg_cascarilla_envasado${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">KG DESPERDICIO</td>
+              <td colspan="8" class="c-pink"><input name="s1_kg_desperdicio${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="Operadordesc${suf}" class="form-control" placeholder="Nombre del Operador de Descascarillado"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="8"><textarea name="s1_obs_desc${suf}" placeholder="Observaciones de Descascarillado"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+          `;
+
+areaTemplates['molienda'] = (suf) => `
+            <tr>
+              <th class="left">TANQUES DE LICOR</th>
+              <th class="subhead">TANQUE #1</th>
+              <th class="subhead">TANQUE #2</th>
+              <th class="subhead">TANQUE #3</th>
+              <th class="subhead">TANQUE #4</th>
+              <th class="subhead">TANQUE #5</th>
+              <th class="subhead">TANQUE #6</th>
+              <th class="subhead">TANQUE #7</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left">ORDEN DE FABRICACIÓN</td>
+              <td class="c-green"><input name="s1_ord_t1${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t2${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t3${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t4${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="c-green"><input name="s1_ord_t5${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="striped"><input name="s1_ord_a331${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              <td class="striped"><input name="s1_ord_a321${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+            </tr>
+            <tr>
+              <td class="left">LICOR MOLIDO</td>
+              <td class="c-green"><input class="s1_t1_mol${suf}" id="s1_t1_mol${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t2_mol${suf}" id="s1_t2_mol${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t3_mol${suf}" id="s1_t3_mol${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t4_mol${suf}" id="s1_t4_mol${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t5_mol${suf}" id="s1_t5_mol${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped">
+                <input name="s1_t6_mol${suf}" type="text" step="0.01" value="N/A" placeholder="bloqueado" readonly>
+              </td>
+              <td class="striped">
+                <input name="s1_t7_mol${suf}" type="text" step="0.01" value="N/A" placeholder="bloqueado" readonly>
+              </td>
+            </tr>
+            <tr>
+              <td class="left">LICOR EN LÍNEA</td>
+              <td class="c-green"><input class="s1_t1_lin${suf}" id="s1_t1_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t2_lin${suf}" id="s1_t2_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t3_lin${suf}" id="s1_t3_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t4_lin${suf}" id="s1_t4_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="c-green"><input class="s1_t5_lin${suf}" id="s1_t5_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped"><input class="s1_a331_lin${suf}" id="s1_a331_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              <td class="striped"><input class="s1_a321_lin${suf}" id="s1_a321_lin${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">ESTADO FINAL DEL TANQUE</td> 
+                <td><select name="s1_estado_t1${suf}"><option value=""></option><option value="Alcalinisando">Alcalinisando</option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t2${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t3${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t4${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_t5${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_a331${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+                <td><select name="s1_estado_a321${suf}"><option value=""></option><option value="Bombeando">Bombeando</option><option value="Llenando">Llenando</option><option value="Lleno">Lleno</option><option value="Prensando">Prensando</option><option value="Origen">Origen</option><option value="Vacio">Vacio</option></select></td>
+              </tr>
+            </tr>
+            <tr>
+              <td class="left">TIPO DE LICOR</td>
+                <td><select name="s1_tipo_t1${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t2${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t3${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t4${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_t5${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_a331${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+                <td><select name="s1_tipo_a321${suf}"><option value=""></option><option value="Natural Fino">Natural Fino</option><option value="Natural Grueso">Natural Grueso</option><option value="Alcalino">Alcalino</option></select></td>
+            </tr>
+            <tr>
+              <td class="left">SUMA DE LICOR MOLIDO, T1 a T5</td>       
+              <td class="c-green-strong" colspan="9"><input id="s1_licor_mol_total${suf}" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+            </tr>
+
+            <tr>
+              <td class="left">SUMA DE LICOR EN LÍNEA, T1 a T7</td>
+              <td class="c-green-strong" colspan="9"><input id="s1_licor_linea_total${suf}" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+            <tr>
+              <td class="left">KG DESPERDICIOS DE MOLIENDA</td>
+              <td colspan="8" class="c-pink"><input name="s1_des_t1${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+            </tr>
+            <tr>
+              <td class="left">OPERADOR</td>
+              <td colspan="8"><input type="text" name="Operadormoli${suf}" class="form-control" placeholder="Nombre del Operador de Molienda"></td>
+            </tr>
+            <tr>
+              <td class="left">OBSERVACIONES</td>
+              <td colspan="7"><textarea name="s1_obs_moli${suf}" placeholder="Observaciones de Molienda"></textarea></td>
+            </tr>
+            <tr>
+              <th colspan="8" style="color: #000000;">
+            </tr>
+          </tbody>`;
+areaTemplates['prensa'] = (suf) => `
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="2" class="c-green"><input name="s1_orden_mp${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="3" class="c-green"><input name="s1_orden_tp${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="2" class="c-green"><input name="s1_orden_lp${suf}" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="1" class="c-green"><input name="s1_kg_lp${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="1" class="c-green"><input name="s1_kg_mantecaturb${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-green"><input name="s1_kg_mant${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-green-strong"><input id="s1_kg_desc${suf}" class="readonly" readonly type="text" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">N° PRENSADAS</td>
+                <td colspan="8" class="c-green"><input name="s1_npr_lp${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des1${suf}" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorprens${suf}" class="form-control" placeholder="Nombre del Operador de Prensa"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_prens${suf}" placeholder="Observaciones de Prensa"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['envmanteca'] = `
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="8" class="c-green"><input name="s1_orden_env" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_env" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_env" type="text" value="" placeholder="Lote"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8 " class="c-pink"><input name="s1_des_env" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadormanteca" class="form-control" placeholder="Nombre del Operador de Manteca"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_env" placeholder="Observaciones de Envasado de Manteca"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['envtorta'] = `
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td>
+                <td colspan="8" class="c-green"><input name="s1_orden_torta" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_torta" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_torta" type="text" value="" placeholder="Lote"></td>
+              </tr>
+
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8 " class="c-pink"><input name="s1_des1" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadortorta" class="form-control" placeholder="Nombre del Operador de Torta"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="7"><textarea name="s1_obs_torta" placeholder="Observaciones de Envasado de Torta"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['aph'] = `
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="4" class="subhead">PRODUCTO EN PROCESO</th>
+                <th colspan="4" class="subhead">DESCARGA DE PRODUCTO</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="4" class="c-green"><input name="s1_ord_proceso" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="4" class="c-green"><input name="s1_ord_descarga" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="4" class="c-green"><input name="s1_kg_proceso" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-green"><input name="s1_kg_descarga" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="4" class="c-green">
+                  <input name="s1_lote_proceso" type="text" value="N/A" placeholder="Campo bloqueado" readonly>
+                </td>
+                <td colspan="4" class="c-green"><input name="s1_lote_descarga" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              <tr>
+                <td class="left">TIPO</td>
+                <td colspan="4" class="c-green"><select name="s1_tipo_proceso"><option value=""></option><option value="Alcalino CIVEN">Alcalino CIVEN</option><option value="Alcalino Polar">Alcalino Polar</option><option value="Hiperalcalino Nederland">Hiperalcalino Nederland</option><option value="Hiperalcalino Mondelez">Hiperalcalino Mondelez</option></select></td>
+                <td colspan="4" class="c-green"><select name="s1_tipo_descarga"><option value=""></option><option value="Alcalino CIVEN">Alcalino CIVEN</option><option value="Alcalino Polar">Alcalino Polar</option><option value="Hiperalcalino Nederland">Hiperalcalino Nederland</option><option value="Hiperalcalino Mondelez">Hiperalcalino Mondelez</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">N° BATCH</td>
+                <td colspan="4" class="c-green"><input name="s1_batch_proceso" type="text" value="" placeholder="N° Batch"></td>
+                <td colspan="4" class="c-green"><input name="s1_batch_descarga" type="text" value="" placeholder="N° Batch"></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_proceso" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadoraph" class="form-control" placeholder="Nombre del Operador de APH"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="4"><textarea name="s1_obs_proceso" placeholder="Observación de Producto en Proceso"></textarea></td>
+                <td colspan="4"><textarea name="s1_obs_descarga" placeholder="Observación de Descarga de Producto"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['pulverizado'] = `
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="4" class="subhead">PULVERIZADOR</th>
+                <th colspan="4" class="subhead">ENSACADO DE POLVO</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_pulverizado" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="4" class="c-green"><input name="s1_kg_pulverizado" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-green"><input name="s1_kg_ensacado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="4" class="c-green">
+                  <input name="s1_lote_pulverizado" type="text" value="N/A" placeholder="Campo bloqueado" readonly>
+                </td>
+                <td colspan="4" class="c-green"><input name="s1_lote_ensacado" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="4" class="c-pink"><input name="s1_des_pulverizado" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="4" class="c-pink"><input name="s1_des_ensacado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="4"><input type="text" name="Operadorpulverizado" class="form-control" placeholder="Nombre del Operador de Pulverizado"></td>
+                <td colspan="4"><input type="text" name="Operadorensacado" class="form-control" placeholder="Nombre del Operador de Envasado"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_pulverizado" placeholder="Observación de Pulverizado y Envasado de Polvo"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['envlicor'] = `
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_licor" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADO</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_licor" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="8" class="c-green"><input name="s1_lote_licor" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              
+              <tr>
+                <td class="left">PRESENTACION DE ENVASE</td>
+                <td colspan="8" class="c-green"><select name="s1_presentacion_licor"><option value=""></option><option value="Licor en Kibbles">Licor en Kibbles</option><option value="Licor en Bloques">Licor en Bloques</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_licor" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorlicor" class="form-control" placeholder="Nombre del Operador de Envasado de Licor"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_licor" placeholder="Observación de Envasado de Licor"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['conchado'] = `
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="8" class="c-green"><input name="s1_ord_conchado" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="8" class="c-green"><input name="s1_kg_conchado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">SABOR DE PRODUCTO</td>
+                <td colspan="8" class="c-green"><select name="s1_sabor_conchado"><option value=""></option><option value="Bitter">Bitter</option><option value="Leche">Leche</option><option value="Blanco">Blanco</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">N° DE CONCHA</td>
+                <td colspan="8" class="c-green"><input name="s1_concha_conchado" type="number" value="" placeholder="N° de concha"></td>
+              </tr>
+              <tr>
+                <td class="left">SISTEMA DE CONCHA</td>
+                <td colspan="8" class="c-green"><select name="s1_sistema_conchado"><option value=""></option><option value="Llovera">Llovera</option><option value="Macintyre">Macintyre</option><option value="Buhler">Buhler</option></select></td>
+
+              </tr>
+              <tr>
+                <td class="left">ESTATUS DEL PROCESO</td>
+                <td colspan="8" class="c-green"><select name="s1_estatus_conchado"><option value=""></option><option value="Vacia">Vacia</option><option value="Refinando">Refinando</option><option value="Moldeando">Moldeando</option><option value="Cargando">Cargando</option></select></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="8" class="c-pink"><input name="s1_des_conchado" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="8"><input type="text" name="Operadorconchado" class="form-control" placeholder="Nombre del Operador de Proceso de Conchado"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="8"><textarea name="s1_obs_conchado" placeholder="Observación de Proceso de Conchado"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['moldeo'] = `
+            <thead>
+              <tr>
+                <th class="left"></th>
+                <th colspan="2" class="subhead">LINEA DE GOTAS MACINTYRE</th>
+                <th colspan="3" class="subhead">LINEA DE GOTAS BUHLER</th>
+                <th colspan="2" class="subhead">LINEA DE TABLETAS</th>
+              </tr>
+            </thead> 
+            <tbody>
+              <tr>
+                <td class="left">ORDEN DE FABRICACIÓN</td> 
+                <td colspan="2" class="c-green"><input name="s1_ord_macintyre" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="3" class="c-green"><input name="s1_ord_buhler" type="text" value="" placeholder="Orden de fabricación"></td>
+                <td colspan="2" class="c-green"><input name="s1_ord_tabletas" type="text" value="" placeholder="Orden de fabricación"></td>
+              </tr> 
+              <tr>
+                <td class="left">KG PROCESADOS</td>
+                <td colspan="2" class="c-green"><input name="s1_kg_macintyre" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-green"><input name="s1_kg_buhler" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-green"><input name="s1_kg_tabletas" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">LOTE</td>
+                <td colspan="2" class="c-green"><input name="s1_lote_macintyre" type="text" value="" placeholder="Lote"></td>
+                <td colspan="3" class="c-green"><input name="s1_lote_buhler" type="text" value="" placeholder="Lote"></td>
+                <td colspan="2" class="c-green"><input name="s1_lote_tabletas" type="text" value="" placeholder="Lote"></td>
+              </tr>
+              <tr>
+                <td class="left">KG DESPERDICIOS</td>
+                <td colspan="2" class="c-pink"><input name="s1_des_macintyre" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="3" class="c-pink"><input name="s1_des_buhler" type="number" step="0.01" value="" placeholder="0.0"></td>
+                <td colspan="2" class="c-pink"><input name="s1_des_tabletas" type="number" step="0.01" value="" placeholder="0.0"></td>
+              </tr>
+              <tr>
+                <td class="left">OPERADOR</td>
+                <td colspan="2"><input type="text" name="Operadormacintyre" class="form-control" placeholder="Nombre del Operador de Macintyre"></td>
+                <td colspan="3"><input type="text" name="Operadorbuhler" class="form-control" placeholder="Nombre del Operador de Buhler"></td>
+                <td colspan="2"><input type="text" name="Operadortabletas" class="form-control" placeholder="Nombre del Operador de Tabletas"></td>
+              </tr>
+              <tr>
+                <td class="left">OBSERVACIONES</td>
+                <td colspan="2"><textarea name="s1_obs_macintyre" placeholder="Observación de Producto en Macintyre"></textarea></td>
+                <td colspan="3"><textarea name="s1_obs_buhler" placeholder="Observación de Producto en Buhler"></textarea></td>
+                <td colspan="2"><textarea name="s1_obs_tabletas" placeholder="Observación de Producto en Tabletas"></textarea></td>
+              </tr>
+              <tr>
+                <th colspan="8" style="color: #000000;">
+              </tr>
+            </tbody>`;
+
+areaTemplates['renvasados'] = `
+              <thead>
+                <tr>
+                  <th class="left"></th>
+                  <th colspan="4" class="subhead">REENVASADO DE POLVO</th>
+                  <th colspan="4" class="subhead">REENVASADO DE GOTAS</th>
+                </tr>
+              </thead> 
+              <tbody>
+                <tr>
+                  <td class="left">ORDEN DE FABRICACIÓN</td> 
+                  <td colspan="4" class="c-green"><input name="s1_ord_reenvpolvo" type="text" value="" placeholder="Orden de fabricación"></td>
+                  <td colspan="4" class="c-green"><input name="s1_ord_reenvgotas" type="text" value="" placeholder="Orden de fabricación"></td>
+                </tr> 
+                <tr>
+                  <td class="left">KG PROCESADOS</td>
+                  <td colspan="4" class="c-green"><input name="s1_kg_reenvpolvo" type="number" step="0.01" value="" placeholder="0.0"></td>
+                  <td colspan="4" class="c-green"><input name="s1_kg_reenvgotas" type="number" step="0.01" value="" placeholder="0.0"></td>
+                </tr>
+                <tr>
+                  <td class="left">LOTE</td>
+                  <td colspan="4" class="c-green"><input name="s1_lote_reenvpolvo" type="text" value="" placeholder="Lote"></td>
+                  <td colspan="4" class="c-green"><input name="s1_lote_reenvgotas" type="text" value="" placeholder="Lote"></td>
+                </tr>
+                <tr>
+                  <td class="left">KG DESPERDICIOS</td>
+                  <td colspan="4" class="c-pink"><input name="s1_des_reenvpolvo" type="number" step="0.01" value="" placeholder="0.0"></td>
+                  <td colspan="4" class="c-pink"><input name="s1_des_reenvgotas" type="number" step="0.01" value="" placeholder="0.0"></td>
+                </tr>
+                <tr>
+                  <td class="left">OPERADOR</td>
+                  <td colspan="4"><input type="text" name="Operadorreenvpolvo" class="form-control" placeholder="Nombre del Operador de Reenvasado de Polvo"></td>
+                  <td colspan="4"><input type="text" name="Operadorreenvgotas" class="form-control" placeholder="Nombre del Operador de Reenvasado de Gotas"></td>
+                </tr>
+                <tr>
+                  <td class="left">OBSERVACIONES</td>
+                  <td colspan="4"><textarea name="s1_obs_reenvpolvo" placeholder="Observación de Reenvasado de Polvo"></textarea></td>
+                  <td colspan="4"><textarea name="s1_obs_reenvgotas" placeholder="Observación de Reenvasado de Gotas"></textarea></td>
+                </tr>
+                <tr>
+                  <th colspan="8" style="color: #000000;">
+                </tr>
+              </tbody>`;
+const areaTitles = {
+    limpieza: "LIMPIEZA DE GRANO DE CACAO",
+    descascarillado: "DESCASCARILLADO",
+    molienda: "MOLIENDA DE LICOR",
+    prensa: "PRENSA",
+    envmanteca: "ENVASADO DE MANTECA",
+    envtorta: "ENVASADO DE TORTA",
+    aph: "APH",
+    pulverizado: "PULVERIZADO Y ENSACADO",
+    envlicor: "ENVASADO DE LICOR",
+    conchado: "PROCESO DE CONCHADO",
+    moldeo: "MOLDEO DE COBERTURAS",
+    renvasados: "REENVASADOS - RETAIL",
+};
+
+// Enlaza funciones (sumas, cálculos) para un área recién insertada
+function wireAreaFunctions(suf, area) {
+  // molienda: sumar T1-T5 y T1-T5 + a331 + a321
+  if (area === 'molienda') {
+    const molIds = [1,2,3,4,5].map(i => `s1_t${i}_mol${suf}`);
+    const linIds = [1,2,3,4,5].map(i => `s1_t${i}_lin${suf}`);
+    const a331 = `s1_a331_lin${suf}`;
+    const a321 = `s1_a321_lin${suf}`;
+    const outMol = document.getElementById(`s1_licor_mol_total${suf}`);
+    const outLin = document.getElementById(`s1_licor_linea_total${suf}`);
+
+    function updateLocalSums() {
+      let totalMol = 0;
+      for (const id of molIds) {
+        const el = document.getElementById(id);
+        totalMol += parseFloat(el && el.value) || 0;
+      }
+      if (outMol) outMol.value = totalMol.toFixed(1);
+
+      let totalLin = 0;
+      for (const id of linIds) {
+        const el = document.getElementById(id);
+        totalLin += parseFloat(el && el.value) || 0;
+      }
+      const e331 = document.getElementById(a331);
+      const e321 = document.getElementById(a321);
+      totalLin += parseFloat(e331 && e331.value) || 0;
+      totalLin += parseFloat(e321 && e321.value) || 0;
+      if (outLin) outLin.value = totalLin.toFixed(1);
+    }
+
+    // bind listeners
+    for (const id of molIds.concat(linIds).concat([a331,a321])) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateLocalSums);
+    }
+  }
+
+  // prensa: sumar kg_lp + kg_mantecaturb + kg_mant -> s1_kg_desc{suffix}
+  if (area === 'prensa') {
+    const kgLp = document.querySelector(`[name="s1_kg_lp${suf}"]`);
+    const kgMantec = document.querySelector(`[name="s1_kg_mantecaturb${suf}"]`);
+    const kgMant = document.querySelector(`[name="s1_kg_mant${suf}"]`);
+    const outDesc = document.getElementById(`s1_kg_desc${suf}`);
+
+    function updatePrensa() {
+      const a = parseFloat(kgLp && kgLp.value) || 0;
+      const b = parseFloat(kgMantec && kgMantec.value) || 0;
+      const c = parseFloat(kgMant && kgMant.value) || 0;
+      if (outDesc) outDesc.value = (a + b + c).toFixed(2);
+    }
+
+    [kgLp, kgMantec, kgMant].forEach(el => { if (el) el.addEventListener('input', updatePrensa); });
+  }
+}
+
+function addArea(area) {
+    if (!areaTemplates[area]) return;
+    const title = areaTitles[area];
+
+    // generate a unique suffix for this added area
+    areaCounter += 1;
+    const suf = `_add${areaCounter}`;
+
+    // generate HTML from template (function or string)
+    let templateString = (typeof areaTemplates[area] === 'function') ? areaTemplates[area](suf) : areaTemplates[area];
+
+    // For string templates, append suf to names and ids
+    if (typeof areaTemplates[area] !== 'function') {
+        templateString = templateString.replace(/name="([^"]*)"/g, 'name="$1' + suf + '"');
+        templateString = templateString.replace(/id="([^"]*)"/g, 'id="$1' + suf + '"');
+    }
+
+    // get all table rows to locate the area's header row
+    const allRows = Array.from(document.querySelectorAll('.sheet tr'));
+    let headerRow = null;
+    for (const r of allRows) {
+        const th = r.querySelector('th.subhead');
+        if (th && title && th.textContent.trim().includes(title)) {
+            headerRow = r;
+        }
+    }
+
+    // determine insert position: after the last row that belongs to the found area
+    let insertAfter = null;
+    if (headerRow) {
+        let cur = headerRow.nextElementSibling;
+        let last = headerRow;
+        while (cur) {
+            const isNextArea = cur.querySelector && cur.querySelector('th.subhead');
+            if (isNextArea) break;
+            last = cur;
+            cur = cur.nextElementSibling;
+        }
+        insertAfter = last;
+    } else {
+        // fallback: append to last tbody if exists, otherwise to table
+        const tb = document.querySelector('.sheet tbody');
+        insertAfter = tb ? tb.lastElementChild : document.querySelector('.sheet').lastElementChild;
+    }
+
+    // Count how many element children the template will insert (to mark them)
+    const tmp = document.createElement('div');
+    tmp.innerHTML = templateString;
+    const elemCount = tmp.children.length;
+
+    if (insertAfter) {
+        insertAfter.insertAdjacentHTML('afterend', templateString);
+        // mark the newly inserted element nodes
+        let node = insertAfter.nextElementSibling;
+        for (let i = 0; i < elemCount && node; i++) {
+            node.classList.add('added-area');
+            node.setAttribute('data-area-type', area);
+            node = node.nextElementSibling;
+        }
+    } else {
+        const parent = document.querySelector('.sheet tbody') || document.querySelector('.sheet');
+        parent.insertAdjacentHTML('beforeend', templateString);
+        // mark the last inserted nodes
+        let node = parent.lastElementChild;
+        for (let i = 0; i < elemCount && node; i++) {
+            node.classList.add('added-area');
+            node.setAttribute('data-area-type', area);
+            node = node.previousElementSibling;
+        }
+    }
+
+    // Wire up interactive behavior for the newly added area
+    wireAreaFunctions(suf, area);
+}
+
+
+document.getElementById('add-area-btn').addEventListener('click', function() {
+    const select = document.getElementById('area-select');
+    select.style.display = select.style.display === 'none' ? 'inline-block' : 'none';
+});
+
+document.getElementById('area-select').addEventListener('change', function() {
+    const area = this.value;
+    if (area) {
+        addArea(area);
+        this.value = '';
+        this.style.display = 'none';
+    }
+});
+
+document.getElementById('remove-area-btn').addEventListener('click', function() {
+    const addedRows = document.querySelectorAll('.added-area');
+    addedRows.forEach(row => row.remove());
+});
+</script>
+<!-- Footer Start -->
+<footer class="footer bg-dark text-light py-4 mt-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+        <h4 class="mb-0">
+          &copy; 2025 <span class="fw-bold">Simon Jose Negrin Granadino.</span> - Todos los derechos reservados.
+        </h4>
+      </div>
+      <div class="col-md-6 text-center text-md-end">
+        <h4 class="mb-0">
+          Diseñado por <a class="fw-bold text-warning">Simón José Negrín Granadíno.</a> |
+          Distribuido por <a class="fw-bold text-info" target="_blank">Pasante Ince: Simón José Negrín Granadíno.</a>
+        </h4>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Footer End -->
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>  
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+    <script src="lib/counterup/counterup.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var myCarousel = document.querySelector('#header-carousel');
+        if (myCarousel) {
+          var carousel = new bootstrap.Carousel(myCarousel, {
+            interval: 5000,
+            ride: 'carousel',
+            pause: false,
+            wrap: true
+          });
+        }
+      });
+    </script>
+<script src="script.js"></script>
+ <!-- Agrega esto antes de la etiqueta </body> en tu archivo index.html -->
+<script>
+    // Bloquear clic derecho solo sobre imágenes para evitar "Guardar imagen como"
+    document.addEventListener('contextmenu', function(e) {
+        if (e.target.tagName === 'IMG') {
+            e.preventDefault();
+            alert('Arrastar la imagen no está permitido en esta página.');
+        }
+    });
+
+    // Bloquear arrastrar imágenes para evitar guardarlas
+    document.querySelectorAll('img').forEach(function(img) {
+        img.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            alert('Esta acción no esta permitida.');
+        });
+    });
+</script>
+<script>
+// Evita volver atrás si se viene de CRUD.php
+if (window.history && window.history.pushState) {
+    window.history.pushState(null, "", window.location.href);
+    window.onpopstate = function () {
+        window.history.pushState(null, "", window.location.href);
+    };
+}
+</script>
+<script>
+  // --- PROTECCIÓN DE RUTA ---
+  // Si el usuario no ha iniciado sesión, lo mandamos directo al login
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'login.html'; // Redirige al archivo de login
+    }
+
+  // --- FUNCIÓN DE CERRAR SESIÓN ---
+  function logout() {
+      // Borramos los datos del navegador
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('user');
+      localStorage.removeItem('username');
+
+      // Redirigimos al login
+      window.location.href = 'login.html'; 
+  }
+  // Mostrar nombre del usuario si hay un elemento con id="nombre-display"
+  (function showUserName(){
+    const nombreUsuario = localStorage.getItem('user');
+    if (!nombreUsuario) return;
+    const el = document.getElementById('nombre-display');
+    if (el) el.innerText = nombreUsuario;
+  })();
+</script>
+</body>
+</html>

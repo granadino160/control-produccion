@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - Sistema de Producción</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="img/CIVEN.ico" rel="icon">
+</head>
+<body class="bg-light">
+  <div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow" style="width: 100%; max-width: 400px;">
+      <div class="card-body">
+        <div class="text-center mb-4">
+          <img src="https://civengroup.com/cms/_imgs/sistema/1//logo-civen-2023.png" alt="Logo" class="img-fluid mb-3" style="max-width: 150px;">
+          <h2 class="card-title">Bienvenido a Civen</h2>
+          <p class="">Accede al sistema de producción</p>
+        </div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="mb-3">
+            <label for="username" class="form-label">Usuario</label>
+            <input type="text" class="form-control" id="username" name="username" required placeholder="Ingrese el usuario">
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" class="form-control" id="password" name="password" required placeholder="Ingrese la contraseña">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Ingresar al sistema de producción</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin(event) {
+      event.preventDefault();
+      const usernameInput = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      // Usuarios y contraseñas generadas (solo cliente — en producción usar backend y hashes)
+      const users = {
+        'EndersonLopez': { password: 'EL.2025.C.A', name: 'Enderson Lopez' },
+        'EdgarDanielles': { password: 'ED.2026.', name: 'Edgar Danielles' },
+        'KeneiderLugo': { password: 'KL.12345.', name: 'Keneider Lugo' },
+        'AdrianGarcia': { password: 'AG.TUR.26', name: 'Adrian García' },
+        'YeffreynEscalona': { password: 'YE.AGUS.26', name: 'Yeffreyn Escalona' },
+        'FernandoCarrillo': { password: 'FC.DON.123', name: 'Fernando Carrillo' }
+      };
+
+      const user = users[usernameInput];
+      if (user && user.password === password) {
+        // Guardar sesión en localStorage
+        localStorage.setItem('loggedIn', 'true');
+        localStorage.setItem('user', user.name); // nombre para mostrar
+        localStorage.setItem('username', usernameInput); // nombre de cuenta
+        // Redirigir a la página principal
+        window.location.href = 'Seccion_1.html';
+      } else {
+        alert('Usuario o contraseña incorrectas.');
+      }
+    }
+  </script>
+  <!-- Footer Start -->
+<footer class="footer bg-dark text-light py-4 mt-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+        <p class="mb-0">
+          &copy; 2025 <span class="fw-bold">Simon Jose Negrín Granadíno.</span> - Todos los derechos reservados.
+        </p>
+      </div>
+      <div class="col-md-6 text-center text-md-end">
+        <p class="mb-0">
+          Diseñado por <a class="fw-bold text-info">Simón José Negrín Granadíno.</a> |
+          Distribuido para <a class="fw-bold text-info" target="_blank">CIVEN.C.A.</a></p>
+          <p class="fw-bold">Pasante Ince: Simón José Negrín Granadíno.</p>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Evita volver atrás si se viene de CRUD.php
+if (window.history && window.history.pushState) {
+    window.history.pushState(null, "", window.location.href);
+    window.onpopstate = function () {
+        window.history.pushState(null, "", window.location.href);
+    };
+}
+</script>
+</script>
+</body>
+</html>
